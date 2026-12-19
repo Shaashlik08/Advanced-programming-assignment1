@@ -3,7 +3,6 @@ package library
 import (
 	"bufio"
 	"fmt"
-	"strings"
 )
 
 type Book struct {
@@ -68,7 +67,7 @@ func (l *Library) ListAvailableBooks() []Book {
 func ask(sc *bufio.Scanner, prompt string) string {
 	fmt.Print(prompt)
 	sc.Scan()
-	return strings.TrimSpace(sc.Text())
+	return sc.Text()
 }
 
 func RunMenu(sc *bufio.Scanner) {
@@ -82,7 +81,7 @@ func RunMenu(sc *bufio.Scanner) {
 			return
 		}
 
-		switch strings.TrimSpace(sc.Text()) {
+		switch sc.Text() {
 		case "1":
 			b := Book{
 				ID:     ask(sc, "ID: "),
