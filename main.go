@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"fmt"
 	"os"
-	"strings"
 
 	"github.com/Shaashlik08/Advanced-programming-assignment1/bank"
 	"github.com/Shaashlik08/Advanced-programming-assignment1/company"
@@ -22,7 +21,7 @@ func main() {
 			return
 		}
 
-		switch strings.TrimSpace(sc.Text()) {
+		switch sc.Text() {
 		case "1":
 			library.RunMenu(sc)
 		case "2":
