@@ -2,10 +2,7 @@ package bank
 
 import (
 	"bufio"
-	"errors"
 	"fmt"
-	"strconv"
-	"strings"
 )
 
 type Transaction struct {
@@ -26,7 +23,7 @@ func NewBankAccount(number, holder string) *BankAccount {
 
 func (a *BankAccount) Deposit(amount float64) error {
 	if amount <= 0 {
-		return errors.New("deposit must be greater than 0")
+		return fmt.Errorf("deposit must be greater than 0")
 	}
 	a.Balance += amount
 	a.Transactions = append(a.Transactions, Transaction{"deposit", amount})
@@ -35,7 +32,7 @@ func (a *BankAccount) Deposit(amount float64) error {
 
 func (a *BankAccount) Withdraw(amount float64) error {
 	if amount <= 0 {
-		return errors.New("withdrawal must be greater than 0")
+		return fmt.Errorf("withdrawal must be greater than 0")
 	}
 	if amount > a.Balance {
 		return fmt.Errorf("not enough money, balance is %.2f", a.Balance)
@@ -52,7 +49,8 @@ func (a *BankAccount) GetBalance() float64 {
 func readAmount(sc *bufio.Scanner) (float64, bool) {
 	fmt.Print("Amount: ")
 	sc.Scan()
-	amount, err := strconv.ParseFloat(strings.TrimSpace(sc.Text()), 64)
+	var amount float64
+	_, err := fmt.Sscan(sc.Text(), &amount)
 	if err != nil {
 		fmt.Println("Error: please enter a number")
 		return 0, false
@@ -63,7 +61,7 @@ func readAmount(sc *bufio.Scanner) (float64, bool) {
 func RunMenu(sc *bufio.Scanner) {
 	fmt.Print("\nAccount holder name: ")
 	sc.Scan()
-	acc := NewBankAccount("1001", strings.TrimSpace(sc.Text()))
+	acc := NewBankAccount("1001", sc.Text())
 
 	for {
 		fmt.Println("\n=== Bank ===")
@@ -73,7 +71,9 @@ func RunMenu(sc *bufio.Scanner) {
 			return
 		}
 
-		switch strings.TrimSpace(sc.Text()) {
+		choice := sc.Text()
+
+		switch choice {
 		case "1":
 			if amount, ok := readAmount(sc); ok {
 				if err := acc.Deposit(amount); err != nil {
@@ -91,7 +91,7 @@ func RunMenu(sc *bufio.Scanner) {
 				}
 			}
 		case "3":
-			fmt.Printf("Balance: %.2f\n", acc.GetBalance())
+			fmt.Printf("Account %s (%s), balance: %.2f\n", acc.AccountNumber, acc.HolderName, acc.GetBalance())
 		case "4":
 			if len(acc.Transactions) == 0 {
 				fmt.Println("No transactions yet.")
